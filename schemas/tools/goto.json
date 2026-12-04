@@ -1,0 +1,19 @@
+{
+  "additionalProperties": false,
+  "description": "Move the robot to a room. The world plans the path with A*.",
+  "properties": {
+    "room_name": {
+      "description": "The room to move to, e.g. 'kitchen'.",
+      "maxLength": 40,
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "title": "Room Name",
+      "type": "string"
+    }
+  },
+  "required": [
+    "room_name"
+  ],
+  "title": "GotoArguments",
+  "type": "object"
+}

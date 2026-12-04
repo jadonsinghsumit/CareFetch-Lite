@@ -1,0 +1,153 @@
+{
+  "$defs": {
+    "BeliefEntry": {
+      "additionalProperties": false,
+      "description": "What the agent believes about one object.",
+      "properties": {
+        "believed_place": {
+          "anyOf": [
+            {
+              "description": "Lowercase name using letters, digits and underscores, e.g. 'living_room'.",
+              "maxLength": 40,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Room name, 'robot' if the robot holds it, 'human' if delivered, or None if unknown.",
+          "title": "Believed Place"
+        },
+        "confidence": {
+          "description": "How sure the agent is, from 0 (no idea) to 1 (certain).",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "expected_place": {
+          "anyOf": [
+            {
+              "description": "Lowercase name using letters, digits and underscores, e.g. 'living_room'.",
+              "maxLength": 40,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Where the agent expects the object to be after its last action.",
+          "title": "Expected Place"
+        },
+        "last_seen_step": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The step when this was last confirmed, or None if never seen.",
+          "title": "Last Seen Step"
+        },
+        "object_name": {
+          "description": "Lowercase name using letters, digits and underscores, e.g. 'living_room'.",
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Object Name",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "scan",
+            "action_result",
+            "human",
+            "prior",
+            "prediction"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "validity": {
+          "default": "valid",
+          "enum": [
+            "valid",
+            "stale",
+            "contradicted"
+          ],
+          "title": "Validity",
+          "type": "string"
+        },
+        "verified": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "True if the expectation was confirmed, False if it was wrong, None if not checked yet.",
+          "title": "Verified"
+        }
+      },
+      "required": [
+        "object_name",
+        "believed_place",
+        "confidence",
+        "source"
+      ],
+      "title": "BeliefEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "All of the agent's beliefs at one step of an episode.",
+  "properties": {
+    "current_step": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Current Step",
+      "type": "integer"
+    },
+    "entries": {
+      "description": "One entry per object, keyed by object name.",
+      "patternProperties": {
+        "^[a-z][a-z0-9_]*$": {
+          "$ref": "#/$defs/BeliefEntry"
+        }
+      },
+      "propertyNames": {
+        "description": "Lowercase name using letters, digits and underscores, e.g. 'living_room'.",
+        "maxLength": 40,
+        "minLength": 1
+      },
+      "title": "Entries",
+      "type": "object"
+    },
+    "variant": {
+      "enum": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "title": "Variant",
+      "type": "string"
+    }
+  },
+  "required": [
+    "variant"
+  ],
+  "title": "BeliefState",
+  "type": "object"
+}

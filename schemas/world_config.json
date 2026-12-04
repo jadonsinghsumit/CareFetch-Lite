@@ -1,0 +1,314 @@
+{
+  "$defs": {
+    "Door": {
+      "additionalProperties": false,
+      "description": "A door between two rooms.",
+      "properties": {
+        "cell": {
+          "$ref": "#/$defs/GridCell",
+          "description": "The wall cell where the door sits."
+        },
+        "is_open": {
+          "default": true,
+          "title": "Is Open",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "Lowercase name using letters, digits and underscores, e.g. 'living_room'.",
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "room_a": {
+          "description": "Lowercase name using letters, digits and underscores, e.g. 'living_room'.",
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Room A",
+          "type": "string"
+        },
+        "room_b": {
+          "description": "Lowercase name using letters, digits and underscores, e.g. 'living_room'.",
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Room B",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "room_a",
+        "room_b",
+        "cell"
+      ],
+      "title": "Door",
+      "type": "object"
+    },
+    "FailureInjector": {
+      "additionalProperties": false,
+      "description": "One planned failure. It fires once, at trigger_step.\n\nWhat each failure type needs:\n    object_moved      : target_name = object, destination_room = where it goes\n    door_blocked      : target_name = door (the door closes)\n    failed_pick       : target_name = object (the next pick of it fails)\n    false_observation : target_name = object, destination_room = the room\n                        the next scan wrongly reports it in",
+      "properties": {
+        "destination_room": {
+          "anyOf": [
+            {
+              "description": "Lowercase name using letters, digits and underscores, e.g. 'living_room'.",
+              "maxLength": 40,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Destination Room"
+        },
+        "failure_type": {
+          "enum": [
+            "object_moved",
+            "door_blocked",
+            "failed_pick",
+            "false_observation"
+          ],
+          "title": "Failure Type",
+          "type": "string"
+        },
+        "target_name": {
+          "description": "Lowercase name using letters, digits and underscores, e.g. 'living_room'.",
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Target Name",
+          "type": "string"
+        },
+        "trigger_step": {
+          "minimum": 0,
+          "title": "Trigger Step",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "failure_type",
+        "trigger_step",
+        "target_name"
+      ],
+      "title": "FailureInjector",
+      "type": "object"
+    },
+    "GridCell": {
+      "additionalProperties": false,
+      "description": "One cell of the grid.",
+      "properties": {
+        "column": {
+          "description": "x position, counted from the left.",
+          "minimum": 0,
+          "title": "Column",
+          "type": "integer"
+        },
+        "row": {
+          "description": "y position, counted from the top.",
+          "minimum": 0,
+          "title": "Row",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "column",
+        "row"
+      ],
+      "title": "GridCell",
+      "type": "object"
+    },
+    "ManipulationSettings": {
+      "additionalProperties": false,
+      "description": "How reliable pick is when no failure is injected.",
+      "properties": {
+        "grasp_success_probability": {
+          "default": 0.95,
+          "description": "Chance that pick works on a normal attempt.",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Grasp Success Probability",
+          "type": "number"
+        }
+      },
+      "title": "ManipulationSettings",
+      "type": "object"
+    },
+    "PerceptionSettings": {
+      "additionalProperties": false,
+      "description": "How noisy scan_room is.",
+      "properties": {
+        "detection_probability": {
+          "default": 0.9,
+          "description": "Chance that scan_room sees an object that really is in the room.",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Detection Probability",
+          "type": "number"
+        },
+        "false_positive_probability": {
+          "default": 0.05,
+          "description": "Chance that scan_room reports an object that is not in the room.",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "False Positive Probability",
+          "type": "number"
+        }
+      },
+      "title": "PerceptionSettings",
+      "type": "object"
+    },
+    "Room": {
+      "additionalProperties": false,
+      "description": "A rectangular room. top_left is the room's own top-left floor cell.",
+      "properties": {
+        "height": {
+          "description": "Number of rows.",
+          "minimum": 1,
+          "title": "Height",
+          "type": "integer"
+        },
+        "name": {
+          "description": "Lowercase name using letters, digits and underscores, e.g. 'living_room'.",
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "top_left": {
+          "$ref": "#/$defs/GridCell"
+        },
+        "width": {
+          "description": "Number of columns.",
+          "minimum": 1,
+          "title": "Width",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "top_left",
+        "width",
+        "height"
+      ],
+      "title": "Room",
+      "type": "object"
+    },
+    "WorldObject": {
+      "additionalProperties": false,
+      "description": "A household item the robot can fetch.",
+      "properties": {
+        "name": {
+          "description": "Lowercase name using letters, digits and underscores, e.g. 'living_room'.",
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "start_room": {
+          "description": "Lowercase name using letters, digits and underscores, e.g. 'living_room'.",
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Start Room",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "start_room"
+      ],
+      "title": "WorldObject",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Everything needed to build one apartment for one episode.",
+  "properties": {
+    "doors": {
+      "items": {
+        "$ref": "#/$defs/Door"
+      },
+      "title": "Doors",
+      "type": "array"
+    },
+    "failure_injectors": {
+      "items": {
+        "$ref": "#/$defs/FailureInjector"
+      },
+      "title": "Failure Injectors",
+      "type": "array"
+    },
+    "grid_height": {
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Grid Height",
+      "type": "integer"
+    },
+    "grid_width": {
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Grid Width",
+      "type": "integer"
+    },
+    "human_room": {
+      "description": "The room where the person waits for deliveries.",
+      "maxLength": 40,
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "title": "Human Room",
+      "type": "string"
+    },
+    "manipulation": {
+      "$ref": "#/$defs/ManipulationSettings"
+    },
+    "objects": {
+      "items": {
+        "$ref": "#/$defs/WorldObject"
+      },
+      "title": "Objects",
+      "type": "array"
+    },
+    "perception": {
+      "$ref": "#/$defs/PerceptionSettings"
+    },
+    "robot_start_room": {
+      "description": "Lowercase name using letters, digits and underscores, e.g. 'living_room'.",
+      "maxLength": 40,
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "title": "Robot Start Room",
+      "type": "string"
+    },
+    "rooms": {
+      "items": {
+        "$ref": "#/$defs/Room"
+      },
+      "minItems": 1,
+      "title": "Rooms",
+      "type": "array"
+    },
+    "seed": {
+      "description": "Random seed. Same seed and config always give the same episode.",
+      "title": "Seed",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "seed",
+    "grid_width",
+    "grid_height",
+    "rooms",
+    "robot_start_room",
+    "human_room"
+  ],
+  "title": "WorldConfig",
+  "type": "object"
+}

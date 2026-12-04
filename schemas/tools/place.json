@@ -1,0 +1,28 @@
+{
+  "additionalProperties": false,
+  "description": "Put down the object the robot is holding.\n\nUse place_name \"human\" to hand the object to the person.",
+  "properties": {
+    "object_name": {
+      "description": "The object the robot is holding.",
+      "maxLength": 40,
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "title": "Object Name",
+      "type": "string"
+    },
+    "place_name": {
+      "description": "A room name, or 'human' to hand the object to the person.",
+      "maxLength": 40,
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "title": "Place Name",
+      "type": "string"
+    }
+  },
+  "required": [
+    "object_name",
+    "place_name"
+  ],
+  "title": "PlaceArguments",
+  "type": "object"
+}

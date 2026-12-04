@@ -1,0 +1,7 @@
+{
+  "additionalProperties": false,
+  "description": "Look for objects in the room the robot is in now. Takes no inputs.\n\nThe scan is noisy: it can miss an object that is there, or report\none that is not.",
+  "properties": {},
+  "title": "ScanRoomArguments",
+  "type": "object"
+}

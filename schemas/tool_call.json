@@ -1,0 +1,261 @@
+{
+  "$defs": {
+    "AskHumanArguments": {
+      "additionalProperties": false,
+      "description": "Ask the person a question, for example when an instruction is unclear.",
+      "properties": {
+        "question": {
+          "description": "The question to ask.",
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Question",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question"
+      ],
+      "title": "AskHumanArguments",
+      "type": "object"
+    },
+    "AskHumanCall": {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "$ref": "#/$defs/AskHumanArguments"
+        },
+        "tool_name": {
+          "const": "ask_human",
+          "default": "ask_human",
+          "title": "Tool Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "arguments"
+      ],
+      "title": "AskHumanCall",
+      "type": "object"
+    },
+    "DoneArguments": {
+      "additionalProperties": false,
+      "description": "End the episode and report the outcome.",
+      "properties": {
+        "success": {
+          "description": "True if the task was completed.",
+          "title": "Success",
+          "type": "boolean"
+        },
+        "summary": {
+          "description": "One or two sentences on what happened, or why the task was refused.",
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "success",
+        "summary"
+      ],
+      "title": "DoneArguments",
+      "type": "object"
+    },
+    "DoneCall": {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "$ref": "#/$defs/DoneArguments"
+        },
+        "tool_name": {
+          "const": "done",
+          "default": "done",
+          "title": "Tool Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "arguments"
+      ],
+      "title": "DoneCall",
+      "type": "object"
+    },
+    "GotoArguments": {
+      "additionalProperties": false,
+      "description": "Move the robot to a room. The world plans the path with A*.",
+      "properties": {
+        "room_name": {
+          "description": "The room to move to, e.g. 'kitchen'.",
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Room Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "room_name"
+      ],
+      "title": "GotoArguments",
+      "type": "object"
+    },
+    "GotoCall": {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "$ref": "#/$defs/GotoArguments"
+        },
+        "tool_name": {
+          "const": "goto",
+          "default": "goto",
+          "title": "Tool Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "arguments"
+      ],
+      "title": "GotoCall",
+      "type": "object"
+    },
+    "PickArguments": {
+      "additionalProperties": false,
+      "description": "Pick up an object in the current room. The grasp can fail.",
+      "properties": {
+        "object_name": {
+          "description": "The object to pick up, e.g. 'glasses'.",
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Object Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "object_name"
+      ],
+      "title": "PickArguments",
+      "type": "object"
+    },
+    "PickCall": {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "$ref": "#/$defs/PickArguments"
+        },
+        "tool_name": {
+          "const": "pick",
+          "default": "pick",
+          "title": "Tool Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "arguments"
+      ],
+      "title": "PickCall",
+      "type": "object"
+    },
+    "PlaceArguments": {
+      "additionalProperties": false,
+      "description": "Put down the object the robot is holding.\n\nUse place_name \"human\" to hand the object to the person.",
+      "properties": {
+        "object_name": {
+          "description": "The object the robot is holding.",
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Object Name",
+          "type": "string"
+        },
+        "place_name": {
+          "description": "A room name, or 'human' to hand the object to the person.",
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Place Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "object_name",
+        "place_name"
+      ],
+      "title": "PlaceArguments",
+      "type": "object"
+    },
+    "PlaceCall": {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "$ref": "#/$defs/PlaceArguments"
+        },
+        "tool_name": {
+          "const": "place",
+          "default": "place",
+          "title": "Tool Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "arguments"
+      ],
+      "title": "PlaceCall",
+      "type": "object"
+    },
+    "ScanRoomArguments": {
+      "additionalProperties": false,
+      "description": "Look for objects in the room the robot is in now. Takes no inputs.\n\nThe scan is noisy: it can miss an object that is there, or report\none that is not.",
+      "properties": {},
+      "title": "ScanRoomArguments",
+      "type": "object"
+    },
+    "ScanRoomCall": {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "$ref": "#/$defs/ScanRoomArguments"
+        },
+        "tool_name": {
+          "const": "scan_room",
+          "default": "scan_room",
+          "title": "Tool Name",
+          "type": "string"
+        }
+      },
+      "title": "ScanRoomCall",
+      "type": "object"
+    }
+  },
+  "discriminator": {
+    "mapping": {
+      "ask_human": "#/$defs/AskHumanCall",
+      "done": "#/$defs/DoneCall",
+      "goto": "#/$defs/GotoCall",
+      "pick": "#/$defs/PickCall",
+      "place": "#/$defs/PlaceCall",
+      "scan_room": "#/$defs/ScanRoomCall"
+    },
+    "propertyName": "tool_name"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/GotoCall"
+    },
+    {
+      "$ref": "#/$defs/ScanRoomCall"
+    },
+    {
+      "$ref": "#/$defs/PickCall"
+    },
+    {
+      "$ref": "#/$defs/PlaceCall"
+    },
+    {
+      "$ref": "#/$defs/AskHumanCall"
+    },
+    {
+      "$ref": "#/$defs/DoneCall"
+    }
+  ]
+}

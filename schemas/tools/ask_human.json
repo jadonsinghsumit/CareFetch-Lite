@@ -1,0 +1,18 @@
+{
+  "additionalProperties": false,
+  "description": "Ask the person a question, for example when an instruction is unclear.",
+  "properties": {
+    "question": {
+      "description": "The question to ask.",
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Question",
+      "type": "string"
+    }
+  },
+  "required": [
+    "question"
+  ],
+  "title": "AskHumanArguments",
+  "type": "object"
+}

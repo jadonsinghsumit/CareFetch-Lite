@@ -1,0 +1,19 @@
+{
+  "additionalProperties": false,
+  "description": "Pick up an object in the current room. The grasp can fail.",
+  "properties": {
+    "object_name": {
+      "description": "The object to pick up, e.g. 'glasses'.",
+      "maxLength": 40,
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "title": "Object Name",
+      "type": "string"
+    }
+  },
+  "required": [
+    "object_name"
+  ],
+  "title": "PickArguments",
+  "type": "object"
+}

@@ -1,0 +1,24 @@
+{
+  "additionalProperties": false,
+  "description": "End the episode and report the outcome.",
+  "properties": {
+    "success": {
+      "description": "True if the task was completed.",
+      "title": "Success",
+      "type": "boolean"
+    },
+    "summary": {
+      "description": "One or two sentences on what happened, or why the task was refused.",
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Summary",
+      "type": "string"
+    }
+  },
+  "required": [
+    "success",
+    "summary"
+  ],
+  "title": "DoneArguments",
+  "type": "object"
+}

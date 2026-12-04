@@ -1,0 +1,120 @@
+{
+  "$defs": {
+    "Observation": {
+      "additionalProperties": false,
+      "description": "One thing the robot noticed during a scan or an action.\n\nObservations can be wrong on purpose (false observations), so the\nbelief manager should not trust them blindly.",
+      "properties": {
+        "detected": {
+          "description": "True if the object was seen in the room, False if the robot looked and did not see it.",
+          "title": "Detected",
+          "type": "boolean"
+        },
+        "object_name": {
+          "description": "Lowercase name using letters, digits and underscores, e.g. 'living_room'.",
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Object Name",
+          "type": "string"
+        },
+        "room_name": {
+          "description": "Lowercase name using letters, digits and underscores, e.g. 'living_room'.",
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Room Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "object_name",
+        "room_name",
+        "detected"
+      ],
+      "title": "Observation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The answer to one tool call.\n\nstatus meanings:\n    \"success\"  the action worked;\n    \"failure\"  the world tried and it did not work (blocked door, failed grasp);\n    \"rejected\" the validator stopped the call before it reached the world.",
+  "properties": {
+    "held_object": {
+      "anyOf": [
+        {
+          "description": "Lowercase name using letters, digits and underscores, e.g. 'living_room'.",
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The object the robot is holding after the call, if any.",
+      "title": "Held Object"
+    },
+    "human_reply": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The person's answer, only for ask_human.",
+      "title": "Human Reply"
+    },
+    "message": {
+      "description": "Plain-English explanation the agent can read.",
+      "title": "Message",
+      "type": "string"
+    },
+    "observations": {
+      "items": {
+        "$ref": "#/$defs/Observation"
+      },
+      "title": "Observations",
+      "type": "array"
+    },
+    "robot_room": {
+      "description": "The room the robot is in after the call.",
+      "maxLength": 40,
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "title": "Robot Room",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "success",
+        "failure",
+        "rejected"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "step_number": {
+      "minimum": 0,
+      "title": "Step Number",
+      "type": "integer"
+    },
+    "tool_name": {
+      "description": "The tool that was called. Kept as plain text so rejected unknown names can be reported.",
+      "title": "Tool Name",
+      "type": "string"
+    }
+  },
+  "required": [
+    "step_number",
+    "tool_name",
+    "status",
+    "message",
+    "robot_room"
+  ],
+  "title": "ToolResult",
+  "type": "object"
+}
