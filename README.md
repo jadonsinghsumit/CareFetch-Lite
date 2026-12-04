@@ -34,7 +34,7 @@ doors, failed grasps and false observations.
 
 | Step | What                                         | Owner           | Status      |
 |------|----------------------------------------------|-----------------|-------------|
-| 1    | Freeze scope and interfaces (schemas)        | Sumit Singh     | In progress |
+| 1    | Freeze scope and interfaces (schemas)        | Sumit Singh     | Done        |
 | 2    | Grid-world apartment                         | Sumit Caurasiya | Not started |
 | 3    | Gemini agent and validator                   | Sumit Singh     | Not started |
 | 4    | Belief manager B1/B2/B3 and FSM baseline     | Sumit Singh     | Not started |
@@ -43,6 +43,49 @@ doors, failed grasps and false observations.
 | 7    | Run experiments E1 and E2                    | Sumit Caurasiya | Not started |
 | 8    | Streamlit demo and backup video              | Amiya           | Not started |
 | 9    | Report and slides                            | Amiya           | Not started |
+
+## Project layout
+
+```
+carefetch/schemas/      The shared contract (pydantic models)
+    common.py           Naming rule and shared types
+    tools.py            The six tools, their arguments, and ToolResult
+    belief.py           BeliefEntry and BeliefState (B1 / B2 / B3)
+    world.py            WorldConfig: rooms, doors, objects, noise, failures
+    export.py           Writes the JSON Schema files below
+schemas/                Generated JSON Schema files (do not edit by hand)
+configs/                World configs; example_world.json has 5 rooms and 6 objects
+docs/interfaces.md      How the parts talk to each other. Read this first.
+tests/                  pytest tests
+```
+
+## Step 1: the interfaces
+
+Steps 2, 3 and 4 are built in parallel, so they all code against the same
+schemas. Start with [`docs/interfaces.md`](docs/interfaces.md).
+
+Quick example:
+
+```python
+from carefetch.schemas.tools import TOOL_CALL_ADAPTER
+from carefetch.schemas.world import WorldConfig
+
+# Turn a plain dict (e.g. from Gemini) into a checked tool call.
+tool_call = TOOL_CALL_ADAPTER.validate_python(
+    {"tool_name": "pick", "arguments": {"object_name": "glasses"}}
+)
+
+# Load and check the example apartment.
+with open("configs/example_world.json") as config_file:
+    world_config = WorldConfig.model_validate_json(config_file.read())
+```
+
+If you change a schema, regenerate the JSON files and rerun the tests:
+
+```bash
+python -m carefetch.schemas.export
+pytest
+```
 
 ## Setup
 
