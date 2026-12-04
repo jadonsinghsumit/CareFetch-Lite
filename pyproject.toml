@@ -1,0 +1,10 @@
+[project]
+name = "carefetch-lite"
+version = "0.1.0"
+description = "A Gemini task agent with an uncertainty-aware belief state, tested in a Python grid world."
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+# Run tests from the repo root so "import carefetch" works without installing.
+pythonpath = ["."]
+testpaths = ["tests"]

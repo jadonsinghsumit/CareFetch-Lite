@@ -1,0 +1,4 @@
+# Step 1 needs only these two.
+# Later steps will add google-genai, numpy, pandas, scipy, matplotlib and streamlit.
+pydantic>=2.6,<3
+pytest>=8

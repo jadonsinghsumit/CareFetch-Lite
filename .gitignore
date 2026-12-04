@@ -1,0 +1,14 @@
+# Python cache files
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Secrets (the Gemini API key goes here, never in git)
+.env
+
+# Experiment run output that is too large or temporary to commit
+runs/tmp/
