@@ -1,0 +1,36 @@
+{
+  "seed": 42,
+  "grid_width": 13,
+  "grid_height": 9,
+  "rooms": [
+    {"name": "bedroom",     "top_left": {"column": 0, "row": 0}, "width": 4,  "height": 4},
+    {"name": "bathroom",    "top_left": {"column": 5, "row": 0}, "width": 3,  "height": 4},
+    {"name": "kitchen",     "top_left": {"column": 9, "row": 0}, "width": 4,  "height": 4},
+    {"name": "hallway",     "top_left": {"column": 0, "row": 5}, "width": 13, "height": 1},
+    {"name": "living_room", "top_left": {"column": 0, "row": 7}, "width": 13, "height": 2}
+  ],
+  "doors": [
+    {"name": "bedroom_door",     "room_a": "bedroom",  "room_b": "hallway",     "cell": {"column": 1,  "row": 4}, "is_open": true},
+    {"name": "bathroom_door",    "room_a": "bathroom", "room_b": "hallway",     "cell": {"column": 6,  "row": 4}, "is_open": true},
+    {"name": "kitchen_door",     "room_a": "kitchen",  "room_b": "hallway",     "cell": {"column": 10, "row": 4}, "is_open": true},
+    {"name": "living_room_door", "room_a": "hallway",  "room_b": "living_room", "cell": {"column": 6,  "row": 6}, "is_open": true}
+  ],
+  "objects": [
+    {"name": "medicine",     "start_room": "bathroom"},
+    {"name": "glasses",      "start_room": "bedroom"},
+    {"name": "phone",        "start_room": "living_room"},
+    {"name": "water_bottle", "start_room": "kitchen"},
+    {"name": "tv_remote",    "start_room": "living_room"},
+    {"name": "keys",         "start_room": "hallway"}
+  ],
+  "robot_start_room": "living_room",
+  "human_room": "living_room",
+  "perception": {
+    "detection_probability": 0.9,
+    "false_positive_probability": 0.05
+  },
+  "manipulation": {
+    "grasp_success_probability": 0.95
+  },
+  "failure_injectors": []
+}

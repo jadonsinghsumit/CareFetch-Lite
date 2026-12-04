@@ -32,3 +32,9 @@ StepNumber = Annotated[int, Field(ge=0)]
 
 # The special place name that means "hand the object to the person".
 HUMAN_PLACE_NAME = "human"
+
+# The special place name that means "the robot is holding it".
+ROBOT_PLACE_NAME = "robot"
+
+# Rooms and objects may not use these names, so they never get mixed up.
+RESERVED_NAMES = {HUMAN_PLACE_NAME, ROBOT_PLACE_NAME}
