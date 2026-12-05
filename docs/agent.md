@@ -26,7 +26,7 @@ Stops at `done`, 25 steps, the token budget (default 80,000 tokens per episode),
 |---|---|
 | `validator.py` | Whitelist, schema and precondition checks. Uses only room/object names and `public_state`, never true object locations. |
 | `model_adapter.py` | `ModelAdapter` interface, `ModelTurn` (tool call + model ID + tokens), `ScriptedModelAdapter` for tests. |
-| `gemini_adapter.py` | Gemini through `google-genai`: function declarations from our schemas, mode `ANY` (always a tool call), history kept exactly as returned (thought signatures), retries on 429/5xx with backoff 2, 4, 8, 16, 32 s. |
+| `gemini_adapter.py` | Gemini through `google-genai`: function declarations from our schemas, mode `ANY` (always a tool call), history kept exactly as returned (thought signatures), retries on 429/5xx and on network errors with backoff 2, 4, 8, 16, 32 s. |
 | `relay_adapter.py` | Passes each turn through files so any outside model can play the agent. Used to test with a real LLM where Gemini is unreachable. |
 | `settings.py` | Reads `GEMINI_API_KEY` and `GEMINI_MODEL` from the environment or `.env`. Never prints the key. |
 | `prompts.py` | System instruction and first message. Same for every belief variant; only the memory block changes. |
