@@ -19,6 +19,7 @@ from datetime import datetime
 from pathlib import Path
 
 from carefetch.agent.model_adapter import ModelAdapter
+from carefetch.agent.settings import MissingApiKeyError
 from carefetch.agent.task_agent import EpisodeOutcome, TaskAgent
 from carefetch.schemas.world import WorldConfig
 from carefetch.tasks import Task, TaskVerdict, judge_episode
@@ -86,7 +87,11 @@ def main() -> int:
 
     run_folder = RUNS_FOLDER / "step3_check" / datetime.now().strftime("%Y%m%d_%H%M%S")
     config = load_stub_world_config(options.shuffle_seed)
-    model_adapter = build_model_adapter(options.model, run_folder / "relay")
+    try:
+        model_adapter = build_model_adapter(options.model, run_folder / "relay")
+    except MissingApiKeyError as error:
+        print(f"Setup problem: {error}", file=sys.stderr)
+        return 2
 
     passed_count = 0
     for task in GATE_TASKS:
