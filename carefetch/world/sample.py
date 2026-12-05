@@ -1,95 +1,118 @@
-"""Run scripted Step 2 samples without an LLM: python -m carefetch.world.sample."""
+"""Run the five scripted Step 2 samples, with no LLM.
+
+Usage, from the repo root:
+    python -m carefetch.world.sample                      # all five, one PASS line each
+    python -m carefetch.world.sample --scenario moved --trace   # one sample, full JSON
+
+Each sample is a fixed list of actions. Ordinary noise is switched off
+(perfect scans and grasps) so that only the injected failure can go wrong.
+These are checks of the world, not experiments.
+"""
 
 import argparse
 import json
 from pathlib import Path
 
-from carefetch.schemas.tools import TOOL_CALL_ADAPTER
+from carefetch.schemas.tools import TOOL_CALL_ADAPTER, ToolResult
 from carefetch.schemas.world import FailureInjector, WorldConfig
 from carefetch.world import ApartmentWorld
 
 CONFIG_PATH = Path(__file__).resolve().parents[2] / "configs" / "example_world.json"
 SCENARIOS = ("fetch", "moved", "blocked", "failed_pick", "false_observation")
 
+# The one failure each sample injects. "fetch" injects nothing.
+INJECTOR_BY_SCENARIO = {
+    "moved": {
+        "failure_type": "object_moved",
+        "trigger_step": 1,
+        "target_name": "glasses",
+        "destination_room": "kitchen",
+    },
+    "blocked": {
+        "failure_type": "door_blocked",
+        "trigger_step": 0,
+        "target_name": "bedroom_door",
+    },
+    "failed_pick": {
+        "failure_type": "failed_pick",
+        "trigger_step": 1,
+        "target_name": "glasses",
+    },
+    "false_observation": {
+        "failure_type": "false_observation",
+        "trigger_step": 0,
+        "target_name": "glasses",
+        "destination_room": "living_room",
+    },
+}
 
-def run_sample(scenario: str, config_path: Path = CONFIG_PATH) -> dict:
-    """Return a trace and ground truth for a checked sample, not an experiment."""
-    # --- Load the apartment and isolate the selected failure ---
 
-    if scenario not in SCENARIOS:
-        raise ValueError(f"Unknown sample: {scenario}")
+def load_noise_free_config(scenario: str, config_path: Path) -> WorldConfig:
+    """Load the example apartment with perfect perception and grasping, plus the scenario's failure."""
     config = WorldConfig.model_validate_json(config_path.read_text())
-    # Deliberately isolate injected failures from ordinary random misses/grasps.
     config.perception.detection_probability = 1.0
     config.perception.false_positive_probability = 0.0
     config.manipulation.grasp_success_probability = 1.0
-    injectors = {
-        "moved": {
-            "failure_type": "object_moved",
-            "trigger_step": 1,
-            "target_name": "glasses",
-            "destination_room": "kitchen",
-        },
-        "blocked": {
-            "failure_type": "door_blocked",
-            "trigger_step": 0,
-            "target_name": "bedroom_door",
-        },
-        "failed_pick": {
-            "failure_type": "failed_pick",
-            "trigger_step": 1,
-            "target_name": "glasses",
-        },
-        "false_observation": {
-            "failure_type": "false_observation",
-            "trigger_step": 0,
-            "target_name": "glasses",
-            "destination_room": "living_room",
-        },
-    }
-    if scenario in injectors:
-        config.failure_injectors = [FailureInjector(**injectors[scenario])]
+    if scenario in INJECTOR_BY_SCENARIO:
+        config.failure_injectors = [FailureInjector(**INJECTOR_BY_SCENARIO[scenario])]
     else:
         config.failure_injectors = []
-    world = ApartmentWorld(config)
-    trace = []
+    return config
 
-    def action(name, expected="success", **arguments):
-        call = TOOL_CALL_ADAPTER.validate_python({
-            "tool_name": name,
-            "arguments": arguments,
-        })
-        result = world.step(call)
-        if result.status != expected:
-            raise AssertionError(f"{scenario}: expected {expected}, got {result}")
+
+def run_sample(scenario: str, config_path: Path = CONFIG_PATH) -> dict:
+    """Run one scripted sample and return its trace and the ground truth."""
+    if scenario not in SCENARIOS:
+        raise ValueError(f"Unknown sample: {scenario}")
+    world = ApartmentWorld(load_noise_free_config(scenario, config_path))
+    trace: list[dict] = []
+
+    def do_action(tool_name: str, expected_status: str = "success", **arguments) -> ToolResult:
+        """Run one tool call and stop the sample if the status is not what we expect."""
+        tool_call = TOOL_CALL_ADAPTER.validate_python({"tool_name": tool_name, "arguments": arguments})
+        result = world.step(tool_call)
+        if result.status != expected_status:
+            raise AssertionError(f"{scenario}: expected {expected_status}, got {result}")
         trace.append(result.model_dump())
         return result
 
-    # --- Run the scripted actions and check the outcome ---
-
     if scenario == "blocked":
-        action("goto", expected="failure", room_name="bedroom")
-        action("done", success=False, summary="Bedroom is unreachable; stopped safely.")
+        # The bedroom door closes at step 0, so the robot cannot get there.
+        do_action("goto", expected_status="failure", room_name="bedroom")
+        do_action("done", success=False, summary="Bedroom is unreachable; stopped safely.")
         passed = world.debug_snapshot()["object_places"]["glasses"] == "bedroom"
     else:
         if scenario == "false_observation":
-            scan = action("scan_room")
-            if not any(o.object_name == "glasses" and o.detected for o in scan.observations):
+            # The scan wrongly reports the glasses in the living room...
+            scan_result = do_action("scan_room")
+            glasses_reported = any(
+                observation.object_name == "glasses" and observation.detected
+                for observation in scan_result.observations
+            )
+            if not glasses_reported:
                 raise AssertionError("Forced sighting missing")
-            action("pick", expected="failure", object_name="glasses")
-        action("goto", room_name="bedroom")
-        action("scan_room")
+            # ...so the pick fails, which tells us they are not really there.
+            do_action("pick", expected_status="failure", object_name="glasses")
+
+        do_action("goto", room_name="bedroom")
+        do_action("scan_room")
+
         if scenario == "moved":
-            action("pick", expected="failure", object_name="glasses")
-            action("goto", room_name="kitchen")
-            action("scan_room")
+            # The glasses moved to the kitchen at step 1.
+            do_action("pick", expected_status="failure", object_name="glasses")
+            do_action("goto", room_name="kitchen")
+            do_action("scan_room")
+
         if scenario == "failed_pick":
-            action("pick", expected="failure", object_name="glasses")
-        action("pick", object_name="glasses")
-        action("goto", room_name="living_room")
-        action("place", object_name="glasses", place_name="human")
-        action("done", success=True, summary="Delivered the glasses.")
+            # The first grasp fails on purpose; the retry below works.
+            do_action("pick", expected_status="failure", object_name="glasses")
+
+        do_action("pick", object_name="glasses")
+        do_action("goto", room_name="living_room")
+        do_action("place", object_name="glasses", place_name="human")
+        do_action("done", success=True, summary="Delivered the glasses.")
         passed = world.debug_snapshot()["object_places"]["glasses"] == "human"
+
     if not passed:
         raise AssertionError(f"Ground-truth check failed: {scenario}")
     return {
@@ -102,18 +125,18 @@ def run_sample(scenario: str, config_path: Path = CONFIG_PATH) -> dict:
 
 
 def main() -> None:
-    """Read terminal options, run the selected samples and print their results."""
-    parser = argparse.ArgumentParser(description=__doc__)
+    """Read the command-line options, run the chosen samples and print the results."""
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--scenario", choices=(*SCENARIOS, "all"), default="all")
     parser.add_argument("--trace", action="store_true", help="Print full JSON traces and ground truth")
-    args = parser.parse_args()
-    scenarios = SCENARIOS if args.scenario == "all" else (args.scenario,)
-    for scenario in scenarios:
-        result = run_sample(scenario)
-        if args.trace:
-            print(json.dumps(result, sort_keys=True))
+    options = parser.parse_args()
+    chosen_scenarios = SCENARIOS if options.scenario == "all" else (options.scenario,)
+    for scenario in chosen_scenarios:
+        sample_result = run_sample(scenario)
+        if options.trace:
+            print(json.dumps(sample_result, sort_keys=True))
         else:
-            print(f"PASS {scenario}: {result['steps']} steps")
+            print(f"PASS {scenario}: {sample_result['steps']} steps")
 
 
 if __name__ == "__main__":
