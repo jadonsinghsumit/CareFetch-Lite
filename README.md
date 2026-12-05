@@ -42,7 +42,7 @@ team gates, current implementation and working run commands.
 |------|----------------------------------------------|-----------------|-------------|
 | 1    | Freeze scope and interfaces (schemas)        | Sumit Singh     | Done        |
 | 2    | Grid-world apartment                         | Sumit Chaurasia | Implemented; tests and scripted samples pass |
-| 3    | Gemini agent and validator                   | Sumit Singh     | Not implemented in this checkout |
+| 3    | Gemini agent and validator                   | Sumit Singh     | Implemented; gate 3/3 with a real LLM via relay; live Gemini run pending a key |
 | 4    | Belief manager B1/B2/B3 and FSM baseline     | Sumit Singh     | Not implemented in this checkout |
 | 5    | End-to-end integration and gate check        | Sumit Singh     | Not implemented in this checkout |
 | 6    | Task set (40 prompts), runner and pilot      | Sumit Chaurasia | Not implemented in this checkout |
@@ -50,8 +50,27 @@ team gates, current implementation and working run commands.
 | 8    | Streamlit demo and backup video              | Amiya           | Not implemented in this checkout |
 | 9    | Report and slides                            | Amiya           | Not implemented in this checkout |
 
-Steps 3-9 have no implementation in this checkout. Step 2 validation covers
-the standalone world; agent integration is still Step 5.
+Steps 4-9 have no implementation yet. See [docs/agent.md](docs/agent.md) for the
+Step 3 agent, its gate command and exactly what was verified.
+
+## Gemini API key
+
+The agent reads your key from a file called `.env` in the repo root (Git ignores it):
+
+```
+GEMINI_API_KEY=your-key
+# Optional: GEMINI_MODEL=gemini-3.8-flash
+```
+
+Never paste the key into code, commits or chats.
+
+## Run the Step 3 gate
+
+```bash
+python -m carefetch.agent.check_agent --model gemini
+```
+
+Expected: three `PASS` lines, then `Step 3 gate: 3/3 instructions solved`.
 
 ## Run the Step 2 samples
 
@@ -81,10 +100,13 @@ carefetch/schemas/      The shared contract (pydantic models)
     world.py            WorldConfig: rooms, doors, objects, noise, failures
     export.py           Writes the JSON Schema files below
 carefetch/world/        Executable apartment, A* and scripted samples
+carefetch/agent/        Validator, model adapters (Gemini, relay, scripted), agent loop
+carefetch/tasks.py      Task definitions and the ground-truth judge
 schemas/                Generated JSON Schema files (do not edit by hand)
 configs/                World configs; example_world.json has 5 rooms and 6 objects
 docs/interfaces.md      How the parts talk to each other. Read this first.
 docs/world.md           Step 2 API, choices, samples and verification evidence
+docs/agent.md           Step 3 agent, gate command and verification evidence
 tests/                  Schema, navigation and world behavior tests
 ```
 
