@@ -1,4 +1,4 @@
-"""Check A* against an independent breadth-first shortest-path oracle."""
+"""Check A* against a simple breadth-first search, which is known to find shortest paths."""
 
 from collections import deque
 
@@ -7,37 +7,56 @@ import pytest
 from carefetch.world.navigation import astar
 
 
-def bfs_distance(start, goal, cells):
-    queue = deque([(start, 0)])
-    seen = {start}
-    while queue:
-        (x, y), cost = queue.popleft()
-        if (x, y) == goal:
-            return cost
-        for cell in ((x-1, y), (x+1, y), (x, y-1), (x, y+1)):
-            if cell in cells and cell not in seen:
-                seen.add(cell)
-                queue.append((cell, cost+1))
+def breadth_first_distance(start_cell, goal_cell, walkable_cells):
+    """Shortest number of moves from start to goal, or None if unreachable.
+
+    Breadth-first search explores cells in order of distance, so the first
+    time it reaches the goal, that distance is the shortest one.
+    """
+    cells_to_visit = deque([(start_cell, 0)])
+    visited_cells = {start_cell}
+    while cells_to_visit:
+        (current_column, current_row), distance = cells_to_visit.popleft()
+        if (current_column, current_row) == goal_cell:
+            return distance
+        neighbours = (
+            (current_column - 1, current_row),
+            (current_column + 1, current_row),
+            (current_column, current_row - 1),
+            (current_column, current_row + 1),
+        )
+        for neighbour_cell in neighbours:
+            if neighbour_cell in walkable_cells and neighbour_cell not in visited_cells:
+                visited_cells.add(neighbour_cell)
+                cells_to_visit.append((neighbour_cell, distance + 1))
     return None
 
 
+def cells_are_next_to_each_other(first_cell, second_cell):
+    return abs(first_cell[0] - second_cell[0]) + abs(first_cell[1] - second_cell[1]) == 1
+
+
 def test_astar_matches_bfs_across_obstacles_and_disconnected_regions():
-    cells = {(x, y) for x in range(7) for y in range(6)}
-    cells -= {(3, y) for y in range(5)} | {(6, 1), (5, 0)}
-    for start in sorted(cells):
-        for goal in sorted(cells):
-            path = astar(start, goal, cells)
-            expected = bfs_distance(start, goal, cells)
-            if expected is None:
+    # A 7 x 6 grid with a wall down column 3 (open only at the bottom row)
+    # and two extra blocked cells, so some cells cannot be reached.
+    walkable_cells = {(column, row) for column in range(7) for row in range(6)}
+    walkable_cells -= {(3, row) for row in range(5)} | {(6, 1), (5, 0)}
+
+    for start_cell in sorted(walkable_cells):
+        for goal_cell in sorted(walkable_cells):
+            path = astar(start_cell, goal_cell, walkable_cells)
+            expected_distance = breadth_first_distance(start_cell, goal_cell, walkable_cells)
+            if expected_distance is None:
                 assert path is None
-            else:
-                assert path[0] == start and path[-1] == goal
-                assert len(path)-1 == expected
-                assert all(cell in cells for cell in path)
-                assert all(abs(a[0]-b[0])+abs(a[1]-b[1]) == 1 for a, b in zip(path, path[1:]))
-                assert astar(start, goal, cells) == path
+                continue
+            assert path[0] == start_cell and path[-1] == goal_cell
+            assert len(path) - 1 == expected_distance
+            assert all(cell in walkable_cells for cell in path)
+            assert all(cells_are_next_to_each_other(first, second) for first, second in zip(path, path[1:]))
+            # Asking again gives exactly the same path (deterministic tie breaking).
+            assert astar(start_cell, goal_cell, walkable_cells) == path
 
 
-@pytest.mark.parametrize('start,goal', [((-1, 0), (0, 0)), ((0, 0), (2, 2))])
-def test_non_floor_endpoint_has_no_path(start, goal):
-    assert astar(start, goal, {(0, 0)}) is None
+@pytest.mark.parametrize("start_cell,goal_cell", [((-1, 0), (0, 0)), ((0, 0), (2, 2))])
+def test_non_floor_endpoint_has_no_path(start_cell, goal_cell):
+    assert astar(start_cell, goal_cell, {(0, 0)}) is None

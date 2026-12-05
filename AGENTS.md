@@ -23,6 +23,18 @@ Read this before changing the repository. This guide applies throughout the repo
 - Validate the relevant acceptance gate and report the actual command, environment and result. Distinguish implemented behavior from planned work. Report negative experimental findings honestly.
 - Keep these guides and README progress accurate when implementation changes. Record unresolved choices as choices, not established requirements.
 
+## Team coding rules
+
+These apply to every change, whether a person or an AI tool writes it.
+
+- Write code and comments in plain, simple English. Explain *why* in comments, not only *what*.
+- Use meaningful names. No single-letter or cryptic names such as `x`, `y`, `i`, `o`, `obj`, `args`; write `column`, `row`, `object_name`, `tool_arguments`.
+- Commit in small, understandable steps with short messages (one line, under about 60 characters).
+- Commits carry the team member's own name only. No AI tool names, co-author lines or session links in commits or pull requests.
+- Never commit secrets. The Gemini key lives only in a local `.env` file, which Git ignores.
+- Verify before claiming: run the tests and the step's acceptance gate, and say exactly what was and was not checked.
+- Keep the README progress table up to date as steps finish.
+
 ## Fast commands (from the repo root)
 
 ```bash

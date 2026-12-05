@@ -13,5 +13,5 @@ venv/
 # Experiment run output that is too large or temporary to commit
 runs/tmp/
 
-# ignore docs here
+# Local copies of the plan PDFs (kept out of Git)
 scratch/
