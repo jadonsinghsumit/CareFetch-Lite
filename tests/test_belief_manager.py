@@ -197,3 +197,21 @@ def test_state_always_validates_over_random_noisy_episodes(config, variant):
                 if probabilities:
                     assert abs(sum(probabilities.values()) - 1.0) < 1e-9
             assert isinstance(manager.memory_text(), str)
+
+
+# --- Wired into the agent loop -----------------------------------------------------
+
+
+@pytest.mark.parametrize("variant,expected_text", [
+    ("B1", "No memory"), ("B2", "glasses: bedroom"), ("B3", "glasses: bedroom (confidence"),
+])
+def test_agent_loop_sends_each_variants_memory_to_the_model(config, variant, expected_text):
+    from carefetch.agent.model_adapter import ScriptedModelAdapter
+    from carefetch.agent.task_agent import TaskAgent
+    model = ScriptedModelAdapter([("goto", {"room_name": "bedroom"}), ("scan_room", {}),
+                                  ("done", {"success": False, "summary": "stop"})])
+    agent = TaskAgent(model, belief_tracker=BeliefManager(variant, config))
+    outcome = agent.run_episode(ApartmentWorld(perfect(config)), config, "Bring me my glasses.")
+    assert outcome.belief_variant == variant
+    assert expected_text in model.received_results[1]["memory"]
+    assert expected_text in outcome.step_records[1].memory_text
