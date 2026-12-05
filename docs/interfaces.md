@@ -141,7 +141,7 @@ Each injector fires once, at `trigger_step`.
 | `object_moved`      | object        | required: where it goes   | Object silently moves                       |
 | `door_blocked`      | door          | not used                  | Door closes                                 |
 | `failed_pick`       | object        | not used                  | The next `pick` of that object fails        |
-| `false_observation` | object        | required: wrong room      | The next scan wrongly reports it there      |
+| `false_observation` | object        | required: wrong room      | The next scan **of that room** wrongly reports it there |
 
 ## 7. Changing the contract
 
