@@ -6,14 +6,14 @@ Read this before changing the repository. This guide applies throughout the repo
 
 1. Read [project brief](docs/project.md) for scope, research questions, ownership and acceptance gates.
 2. Read [run guide and current status](docs/runbook.md) before running anything or claiming a feature exists.
-3. For world integration, read [Step 2 handoff](docs/world.md); it defines the API and explicit implementation choices. For the agent, read [Step 3 handoff](docs/agent.md).
+3. For world integration, read [Step 2 handoff](docs/world.md); it defines the API and explicit implementation choices. For the agent, read [Step 3 handoff](docs/agent.md); for memory and the FSM, [Step 4 handoff](docs/belief.md).
 4. For implementation, read [interfaces](docs/interfaces.md), then the relevant models in `carefetch/schemas/` and their tests.
 5. Use the original PDFs in `scratch/` for detailed requirements when available. Their page references are in the brief. `scratch/` is ignored by Git; the brief preserves the working scope for other clones.
 
 ## Scope and working rules
 
 - Implement the v4.0 Lite plan: Python grid world, A*, Gemini tool-calling agent, validator, B1/B2/B3 beliefs, FSM baseline, E1/E2 evaluation and demo/report. Do not add algorithms just because the course covers them. RL, regression, clustering, robotics simulation and vision pipelines are not required here.
-- Steps 1, 2 and 3 are implemented (baseline 2026-12-06). The suite has 174 passing tests; the Step 3 gate passed 3/3 with a real LLM through the relay adapter, but a live Gemini run still needs a key. Step 5 integration remains untested. Inspect the checkout before relying on that status. Do not invent agent, demo or experiment commands.
+- Steps 1-4 are implemented (baseline 2026-12-06). The suite has 223 passing tests; the Step 3 gate passed 3/3 with a real LLM through the relay adapter, but a live Gemini run still needs a key. Step 5 integration remains untested. Inspect the checkout before relying on that status. Do not invent agent, demo or experiment commands.
 - Keep the shared contract frozen. Before a necessary contract change, explain its effect to the team, as required by `docs/interfaces.md`. Edit the Python models, regenerate JSON schemas, update interface docs and run tests. Never hand-edit generated `schemas/` files.
 - Every action goes through schema validation and runtime preconditions before reaching the world. Schema validation alone is not the runtime validator. Keep hidden world object locations out of the agent and validator's knowledge.
 - One tool call is one step, starting at 0; stop at `done` or 25 steps. The robot holds at most one object. Use only the six contracted tools.
