@@ -22,12 +22,18 @@ The agent controls the robot through six tools:
 The world adds realistic failures on purpose: objects that move, blocked
 doors, failed grasps and false observations.
 
+## Project and AI guide
+
+Start with [AGENTS.md](AGENTS.md) for the reading order and scope rules.
+The [Project documentation](docs/README.md) summarizes the project plan,
+team gates, current implementation and working run commands.
+
 ## Team
 
 | Person          | Role                              | Steps      |
 |-----------------|-----------------------------------|------------|
 | Sumit Singh (Lead) | Core system and research result | 1, 3, 4, 5 |
-| Sumit Caurasiya | Environment and evaluation        | 2, 6, 7    |
+| Sumit Chaurasia | Environment and evaluation        | 2, 6, 7    |
 | Amiya           | Demo and presentation             | 8, 9       |
 
 ## Progress
@@ -35,14 +41,35 @@ doors, failed grasps and false observations.
 | Step | What                                         | Owner           | Status      |
 |------|----------------------------------------------|-----------------|-------------|
 | 1    | Freeze scope and interfaces (schemas)        | Sumit Singh     | Done        |
-| 2    | Grid-world apartment                         | Sumit Caurasiya | Not started |
-| 3    | Gemini agent and validator                   | Sumit Singh     | Not started |
-| 4    | Belief manager B1/B2/B3 and FSM baseline     | Sumit Singh     | Not started |
-| 5    | End-to-end integration and gate check        | Sumit Singh     | Not started |
-| 6    | Task set (40 prompts), runner and pilot      | Sumit Caurasiya | Not started |
-| 7    | Run experiments E1 and E2                    | Sumit Caurasiya | Not started |
-| 8    | Streamlit demo and backup video              | Amiya           | Not started |
-| 9    | Report and slides                            | Amiya           | Not started |
+| 2    | Grid-world apartment                         | Sumit Chaurasia | Implemented; tests and scripted samples pass |
+| 3    | Gemini agent and validator                   | Sumit Singh     | Not implemented in this checkout |
+| 4    | Belief manager B1/B2/B3 and FSM baseline     | Sumit Singh     | Not implemented in this checkout |
+| 5    | End-to-end integration and gate check        | Sumit Singh     | Not implemented in this checkout |
+| 6    | Task set (40 prompts), runner and pilot      | Sumit Chaurasia | Not implemented in this checkout |
+| 7    | Run experiments E1 and E2                    | Sumit Chaurasia | Not implemented in this checkout |
+| 8    | Streamlit demo and backup video              | Amiya           | Not implemented in this checkout |
+| 9    | Report and slides                            | Amiya           | Not implemented in this checkout |
+
+Steps 3-9 have no implementation in this checkout. Step 2 validation covers
+the standalone world; agent integration is still Step 5.
+
+## Run the Step 2 samples
+
+After setup, run these from the repo root. No API key is needed:
+
+```bash
+python -m carefetch.world.sample
+python -m carefetch.world.sample --scenario moved --trace
+```
+
+The command prints five `PASS` lines and exits. It does not open a window,
+request input, call Gemini or write output files. Run it from the repo root
+using `-m`; `apartment.py` and `navigation.py` are supporting modules.
+
+The five scripts check normal delivery and each injected failure. They use
+fixed actions and isolate injected failures with perfect ordinary perception
+and grasps. Read the [world handoff](docs/world.md) for the API, implementation
+choices, test evidence and integration boundaries.
 
 ## Project layout
 
@@ -53,10 +80,12 @@ carefetch/schemas/      The shared contract (pydantic models)
     belief.py           BeliefEntry and BeliefState (B1 / B2 / B3)
     world.py            WorldConfig: rooms, doors, objects, noise, failures
     export.py           Writes the JSON Schema files below
+carefetch/world/        Executable apartment, A* and scripted samples
 schemas/                Generated JSON Schema files (do not edit by hand)
 configs/                World configs; example_world.json has 5 rooms and 6 objects
 docs/interfaces.md      How the parts talk to each other. Read this first.
-tests/                  pytest tests
+docs/world.md           Step 2 API, choices, samples and verification evidence
+tests/                  Schema, navigation and world behavior tests
 ```
 
 ## Step 1: the interfaces
@@ -84,7 +113,7 @@ If you change a schema, regenerate the JSON files and rerun the tests:
 
 ```bash
 python -m carefetch.schemas.export
-pytest
+python -m pytest -q
 ```
 
 ## Setup
@@ -100,5 +129,5 @@ pip install -r requirements.txt
 ## Run the tests
 
 ```bash
-pytest
+python -m pytest -q
 ```

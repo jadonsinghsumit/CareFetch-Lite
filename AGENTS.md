@@ -1,0 +1,36 @@
+# CareFetch Lite: agent entry point
+
+Read this before changing the repository. This guide applies throughout the repo.
+
+## Read only what the task needs
+
+1. Read [project brief](docs/project.md) for scope, research questions, ownership and acceptance gates.
+2. Read [run guide and current status](docs/runbook.md) before running anything or claiming a feature exists.
+3. For world integration, read [Step 2 handoff](docs/world.md); it defines the API and explicit implementation choices.
+4. For implementation, read [interfaces](docs/interfaces.md), then the relevant models in `carefetch/schemas/` and their tests.
+5. Use the original PDFs in `scratch/` for detailed requirements when available. Their page references are in the brief. `scratch/` is ignored by Git; the brief preserves the working scope for other clones.
+
+## Scope and working rules
+
+- Implement the v4.0 Lite plan: Python grid world, A*, Gemini tool-calling agent, validator, B1/B2/B3 beliefs, FSM baseline, E1/E2 evaluation and demo/report. Do not add algorithms just because the course covers them. RL, regression, clustering, robotics simulation and vision pipelines are not required here.
+- Steps 1 and 2 are implemented at this documentation baseline (2026-12-05). Step 2 has 100 passing total tests and five scripted samples; Step 5 integration remains untested. Inspect the checkout before relying on that status. Do not invent agent, demo or experiment commands.
+- Keep the shared contract frozen. Before a necessary contract change, explain its effect to the team, as required by `docs/interfaces.md`. Edit the Python models, regenerate JSON schemas, update interface docs and run tests. Never hand-edit generated `schemas/` files.
+- Every action goes through schema validation and runtime preconditions before reaching the world. Schema validation alone is not the runtime validator. Keep hidden world object locations out of the agent and validator's knowledge.
+- One tool call is one step, starting at 0; stop at `done` or 25 steps. The robot holds at most one object. Use only the six contracted tools.
+- Keep the agent the same across E2 variants; change only belief behavior. Make world randomness repeatable for the same seed, configuration and action sequence. Do not claim a seed makes Gemini responses deterministic.
+- Preserve existing user changes. Work on the requested step; do not introduce unrelated infrastructure, dependencies or scope cuts. The plan's fallback cuts need an explicit team decision.
+- Do not commit API keys or put them in examples/logs. No key is needed for the current schema tests. Future model configuration must go through the planned adapter; the PDF's model ID and prices are unverified planning placeholders.
+- Validate the relevant acceptance gate and report the actual command, environment and result. Distinguish implemented behavior from planned work. Report negative experimental findings honestly.
+- Keep these guides and README progress accurate when implementation changes. Record unresolved choices as choices, not established requirements.
+
+## Fast commands (from the repo root)
+
+```bash
+python -m pytest -q
+python -m carefetch.world.sample
+# Only after intentional Python schema changes:
+python -m carefetch.schemas.export
+python -m pytest -q
+```
+
+See [setup](docs/runbook.md) for Python 3.12+ environment creation. The standalone world samples run; no Gemini application or experiment runner exists yet.

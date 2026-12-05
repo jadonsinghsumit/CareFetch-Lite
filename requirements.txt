@@ -1,4 +1,4 @@
-# Step 1 needs only these two.
-# Later steps will add google-genai, numpy, pandas, scipy, matplotlib and streamlit.
+# Step 1 contracts and Step 2 grid world.
 pydantic>=2.6,<3
 pytest>=8
+numpy>=1.26,<3

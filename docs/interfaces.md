@@ -152,3 +152,11 @@ to change one:
 2. Prefer **adding** an optional field over renaming or removing one.
 3. Change the model in `carefetch/schemas/`, run
    `python -m carefetch.schemas.export`, update this file, and run `pytest`.
+
+## 8. Step 2 implementation
+
+The shared schemas above are unchanged. The executable world is now in
+`carefetch/world/`. See [world handoff](world.md) for `ApartmentWorld`,
+`PublicState`, accepted calls versus recorded validator rejections, step timing,
+injector semantics, reset behavior and runnable samples. The Step 3 runtime
+validator remains separate work.
