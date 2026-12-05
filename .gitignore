@@ -10,8 +10,9 @@ venv/
 # Secrets (the Gemini API key goes here, never in git)
 .env
 
-# Experiment run output that is too large or temporary to commit
-runs/tmp/
+# Run output (traces, relay files). Final results for the report go in runs/results/.
+runs/*
+!runs/results/
 
 # Local copies of the plan PDFs (kept out of Git)
 scratch/
