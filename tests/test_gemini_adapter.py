@@ -223,3 +223,45 @@ def test_next_turn_before_start_is_an_error():
     adapter = GeminiModelAdapter(SETTINGS, client=FakeClient([]))
     with pytest.raises(ModelError):
         adapter.next_turn()
+
+
+# --- Full loop: agent + Gemini adapter + validator + world -------------------------
+
+
+def test_agent_loop_runs_end_to_end_through_the_gemini_adapter():
+    """The whole Step 3 path, with only the network replaced by a fake client."""
+    from carefetch.agent.check_agent import GATE_TASKS, load_stub_world_config
+    from carefetch.agent.task_agent import TaskAgent
+    from carefetch.tasks import judge_episode
+    from carefetch.world import ApartmentWorld
+
+    planned_calls = [
+        ("goto", {"room_name": "bedroom"}), ("scan_room", {}), ("pick", {"object_name": "glasses"}),
+        ("goto", {"room_name": "garage"}),                      # invalid: must be rejected, not run
+        ("goto", {"room_name": "living_room"}), ("place", {"object_name": "glasses", "place_name": "human"}),
+        ("done", {"success": True, "summary": "Delivered."}),
+    ]
+    responses = [
+        gemini_response([function_call_part(name, arguments, f"call-{index}", signature="c2ln")])
+        for index, (name, arguments) in enumerate(planned_calls)
+    ]
+    adapter, fake_client = make_adapter(responses)
+    config = load_stub_world_config()
+    world = ApartmentWorld(config)
+    outcome = TaskAgent(adapter).run_episode(world, config, GATE_TASKS[0].instruction)
+
+    verdict = judge_episode(GATE_TASKS[0], world.debug_snapshot()["object_places"],
+                            outcome.done_success_claim, outcome.questions_asked)
+    assert verdict.success
+    assert outcome.rejected_calls == 1 and outcome.invalid_calls_reached_world == 0
+    assert outcome.model_id == "gemini-test-model"
+    assert outcome.total_input_tokens == 120 * len(planned_calls)
+    assert outcome.total_output_tokens == 20 * len(planned_calls)
+    # Every request after the first carried the previous function response with the matching id.
+    for request_index, request in enumerate(fake_client.models.requests[1:], start=1):
+        last_part = request["contents"][-1].parts[0]
+        assert last_part.function_response.id == f"call-{request_index - 1}"
+        assert "memory" in last_part.function_response.response
+    # The rejected call's reason reached the model.
+    rejection_reply = fake_client.models.requests[4]["contents"][-1].parts[0].function_response.response
+    assert rejection_reply["result"]["status"] == "rejected" and "garage" in rejection_reply["result"]["message"]
