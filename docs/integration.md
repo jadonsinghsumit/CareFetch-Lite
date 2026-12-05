@@ -52,6 +52,10 @@ Exit code 0 means the gate passed, 1 means it did not, and 2 means a setup probl
 - **Bug found and fixed during this check:** with a key but no working network, the run crashed with a stack trace. Network errors are now retried with the same backoff and then end the episode cleanly (`stop=model_error`, with the reason printed). Checked with a fake key: 0/3, exit code 1, no crash, and the key never appears in traces.
 - **Not verified here:** the gate with live Gemini (`--model gemini`). This workspace cannot reach Google's API. Run that command with your key; it is the one remaining check for Steps 3 and 5.
 
+## Live viewer for demos
+
+`python -m carefetch.runner.watch` runs one episode and prints every step: proposed call, validator verdict, world result, an ASCII map (true object places, audience view only) and the memory text the model receives. See the README for the demo commands. With `--failure moved` on a two-object request, B2 and B3 show the same actions but different memory: after the failed pick, B2 still says "bedroom" while B3 says "ruled out: bedroom (contradicted)". With the FSM, memory does not change the decisions; with Gemini it can. 11 tests in `tests/test_watch.py`.
+
 ## Notes for Steps 6 and 7
 
 - Use `run_episode()` and `write_rows_to_csv()`; give every episode its own trace path.

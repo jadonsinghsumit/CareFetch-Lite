@@ -73,6 +73,22 @@ python -m carefetch.agent.check_agent --model gemini
 
 Expected: three `PASS` lines, then `Step 3 gate: 3/3 instructions solved`.
 
+## Watch an episode live (for demos)
+
+Plays one episode step by step: a map of the apartment, each proposed action, the
+validator's verdict, the world's answer, and the memory the model sees next.
+Hidden failures are shown to the audience but never to the robot.
+
+```bash
+python -m carefetch.runner.watch                         # FSM fetches the glasses
+python -m carefetch.runner.watch --validator-demo        # 4 bad commands get blocked
+python -m carefetch.runner.watch --instruction "Bring my keys and then my glasses" --failure moved --no-noise --variant B2
+python -m carefetch.runner.watch --instruction "Bring my keys and then my glasses" --failure moved --no-noise --variant B3
+python -m carefetch.runner.watch --model gemini --failure false_sighting   # live Gemini, key in .env
+```
+
+Other options: `--failure blocked|failed_pick|false_sighting`, `--delay 0.5`, `--seed`, `--no-color`.
+
 ## Run the Step 5 integration gate
 
 ```bash
@@ -115,7 +131,7 @@ carefetch/agent/        Validator, model adapters (Gemini, relay, scripted), age
 carefetch/tasks.py      Task definitions and the ground-truth judge
 carefetch/belief/       Belief manager B1/B2/B3 and the B3 update rules
 carefetch/baselines/    FSM baseline for experiment E1
-carefetch/runner/       Episode runner (JSONL traces, CSV rows) and the Step 5 gate
+carefetch/runner/       Episode runner (JSONL traces, CSV rows), the Step 5 gate, live viewer
 schemas/                Generated JSON Schema files (do not edit by hand)
 configs/                World configs; example_world.json has 5 rooms and 6 objects
 docs/interfaces.md      How the parts talk to each other. Read this first.
