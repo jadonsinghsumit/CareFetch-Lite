@@ -44,14 +44,15 @@ team gates, current implementation and working run commands.
 | 2    | Grid-world apartment                         | Sumit Chaurasia | Implemented; tests and scripted samples pass |
 | 3    | Gemini agent and validator                   | Sumit Singh     | Implemented; gate 3/3 with a real LLM via relay; live Gemini run pending a key |
 | 4    | Belief manager B1/B2/B3 and FSM baseline     | Sumit Singh     | Done; one test per update rule, FSM solves single- and multi-step tasks |
-| 5    | End-to-end integration and gate check        | Sumit Singh     | Not implemented in this checkout |
+| 5    | End-to-end integration and gate check        | Sumit Singh     | Done; gate 5/5 with a real LLM via relay (B3, noise on); live Gemini run pending a key |
 | 6    | Task set (40 prompts), runner and pilot      | Sumit Chaurasia | Not implemented in this checkout |
 | 7    | Run experiments E1 and E2                    | Sumit Chaurasia | Not implemented in this checkout |
 | 8    | Streamlit demo and backup video              | Amiya           | Not implemented in this checkout |
 | 9    | Report and slides                            | Amiya           | Not implemented in this checkout |
 
-Steps 5-9 have no implementation yet. See [docs/agent.md](docs/agent.md) (Step 3) and
-[docs/belief.md](docs/belief.md) (Step 4) for what was built and exactly what was verified.
+Steps 6-9 have no implementation yet. See [docs/agent.md](docs/agent.md) (Step 3),
+[docs/belief.md](docs/belief.md) (Step 4) and [docs/integration.md](docs/integration.md) (Step 5)
+for what was built and exactly what was verified.
 
 ## Gemini API key
 
@@ -71,6 +72,16 @@ python -m carefetch.agent.check_agent --model gemini
 ```
 
 Expected: three `PASS` lines, then `Step 3 gate: 3/3 instructions solved`.
+
+## Run the Step 5 integration gate
+
+```bash
+python -m carefetch.runner.gate --model gemini   # with your key in .env
+python -m carefetch.runner.gate --model fsm      # no key needed
+```
+
+Expected: five `PASS` lines, then `5/5 tasks succeeded, 0 invalid commands reached the world -> PASSED`.
+Results (CSV and JSONL traces) go to `runs/step5_gate/`.
 
 ## Run the Step 2 samples
 
@@ -104,12 +115,14 @@ carefetch/agent/        Validator, model adapters (Gemini, relay, scripted), age
 carefetch/tasks.py      Task definitions and the ground-truth judge
 carefetch/belief/       Belief manager B1/B2/B3 and the B3 update rules
 carefetch/baselines/    FSM baseline for experiment E1
+carefetch/runner/       Episode runner (JSONL traces, CSV rows) and the Step 5 gate
 schemas/                Generated JSON Schema files (do not edit by hand)
 configs/                World configs; example_world.json has 5 rooms and 6 objects
 docs/interfaces.md      How the parts talk to each other. Read this first.
 docs/world.md           Step 2 API, choices, samples and verification evidence
 docs/agent.md           Step 3 agent, gate command and verification evidence
 docs/belief.md          Step 4 belief variants, FSM and verification evidence
+docs/integration.md     Step 5 runner, gate definition and verification evidence
 tests/                  Schema, navigation and world behavior tests
 ```
 

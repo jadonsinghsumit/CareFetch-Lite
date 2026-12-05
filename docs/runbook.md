@@ -19,7 +19,7 @@ Baseline inspected: 2026-12-05. Recheck the code and README progress when using 
 
 The example starts the robot and human in `living_room`. Objects start in bathroom (`medicine`), bedroom (`glasses`), kitchen (`water_bottle`), hallway (`keys`), and living room (`phone`, `tv_remote`). Detection probability is 0.9, false positives 0.05, grasp success 0.95; no injectors are configured.
 
-Steps 1, 2 and 3 are implemented. The Gemini agent, validator and model adapters are in `carefetch/agent/` (see [agent handoff](agent.md)). The belief manager (B1/B2/B3) and FSM baseline are in `carefetch/belief/` and `carefetch/baselines/` (see [belief handoff](belief.md)). There is no full episode runner, prompt dataset, results analysis or Streamlit app yet. World defensive precondition checks are described in [world handoff](world.md); Step 3 still owns the validator.
+Steps 1 to 5 are implemented. The Gemini agent, validator and model adapters are in `carefetch/agent/` (see [agent handoff](agent.md)). The belief manager (B1/B2/B3) and FSM baseline are in `carefetch/belief/` and `carefetch/baselines/` (see [belief handoff](belief.md)). The end-to-end episode runner and Step 5 gate are in `carefetch/runner/` (see [integration handoff](integration.md)). There is no prompt dataset, results analysis or Streamlit app yet. World defensive precondition checks are described in [world handoff](world.md); Step 3 still owns the validator.
 
 ## Set up from the repository root
 
