@@ -71,7 +71,7 @@ print(result.model_dump())
 | `world.step(call)` | Execute one schema-valid, precondition-checked `ToolCall`; return existing `ToolResult` |
 | `world.record_rejection(tool_name, message)` | Count a call the Step 3 validator already rejected; return `ToolResult(status="rejected")` without executing that tool |
 | `world.reset()` | Restore original configuration, state, injectors, counters and random stream; return public state |
-| `world.debug_snapshot()` | Copy of true locations, doors, robot cell, last path, stop reason, fired events and pending injections; tests/evaluator/UI only |
+| `world.debug_snapshot()` | Copy of true locations, doors, robot cell, last path, stop reason, fired events, failed-pick outcomes and pending injections; tests/evaluator/UI only |
 
 ### Validation boundary
 
@@ -100,7 +100,7 @@ The PDFs and existing schemas leave the following details open. These choices ma
 3. Injectors scheduled for step N fire before the accepted action or recorded rejection at N. Multiple injectors at the same step run in configuration order. They fire once per episode. Even rejected calls advance episode time and may trigger scheduled world events; the rejected command itself never executes.
 4. `object_moved` relocates a floor object immediately. If it is already held or delivered, the injector is consumed and recorded as `skipped_held_or_delivered`; possession is preserved. Experiments must not count such an event as successful failure exposure.
 5. `door_blocked` closes the named door for the rest of the episode. There is no door-opening tool. If a room has no other route, a safe failure is expected; every injected task is not guaranteed recoverable.
-6. `failed_pick` arms the next accepted pick of that object, even if it is attempted later. The armed failure is consumed by that attempt, including when the object is absent. Picks of other objects do not consume it. Repeated injectors queue multiple failed attempts.
+6. `failed_pick` arms the next accepted pick of that object, even if it is attempted later. The armed failure is consumed by that attempt, including when the object is absent. Picks of other objects do not consume it. Repeated injectors queue multiple failed attempts. Each time an armed failure is used up, `debug_snapshot()["failed_pick_outcomes"]` records whether it really caused a failed grasp (`grasp_failed`) or was wasted on a room without the object (`used_up_object_absent`). E2 should count only `grasp_failed` as exposure to a failed grasp.
 7. `false_observation` forces a positive observation for the target on the next scan **of `destination_room`**. Scans elsewhere leave it pending. It changes neither object location nor pick behavior and is consumed once; repeated injectors queue. If the object truly is there by then, the override is not a false reading. Evaluation must check exposure using ground truth.
 8. A fresh NumPy generator belongs to each episode. Random draws use configuration order; a forced sighting overrides the ordinary scan draw. Forced/absent picks do not draw a grasp sample. Signed config seeds are mapped modulo `2**64`. Replay requires the same config, actions and human replies; record the NumPy version for experiments. This does not promise deterministic Gemini outputs.
 9. Closed doors take precedence if a supplied configuration places multiple doors at the same cell. Structural config connectivity already allows closed doors; runtime A* decides actual reachability.
