@@ -165,8 +165,12 @@ class BeliefManager:
             self._verify(object_name, actual_place=scanned_room if observation.detected else None,
                          description=f"the scan of {scanned_room} did not see it")
             if is_contradicted(believed_room_before, confidence_before, after, self._settings.confidence_threshold):
-                self._mark_contradicted(object_name, f"{object_name} was believed to be in {believed_room_before}, "
-                                                     f"but the scan there did not confirm it")
+                if scanned_room == believed_room_before:
+                    what_happened = "the scan there did not see it"
+                else:
+                    what_happened = f"the scan of {scanned_room} saw it there instead"
+                self._mark_contradicted(
+                    object_name, f"{object_name} was believed to be in {believed_room_before}, but {what_happened}")
             elif observation.detected and most_likely_room(after)[0] == scanned_room:
                 self._contradicted.discard(object_name)   # confirmed again
 
