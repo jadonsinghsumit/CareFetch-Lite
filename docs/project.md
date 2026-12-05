@@ -70,9 +70,9 @@ B1 stores no entries (already enforced by schema). B2 retains the last observed 
 
 ## Ownership, dependencies and completion gates
 
-Current code status: Steps 1-4 are implemented (see [world](world.md), [agent](agent.md)
-and [belief](belief.md) evidence). Step 3's live Gemini run is pending a key.
-Steps 5-9 have no implementation yet; the gates below remain their acceptance requirements.
+Current code status: Steps 1-5 are implemented (see [world](world.md), [agent](agent.md),
+[belief](belief.md) and [integration](integration.md) evidence). Live Gemini runs of the
+Step 3 and Step 5 gates are pending a key. Steps 6-9 have no implementation yet; the gates below remain their acceptance requirements.
 
 | Step | Owner | Depends on | Done when (plan requirement) |
 |---|---|---|---|
