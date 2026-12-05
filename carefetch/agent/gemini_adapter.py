@@ -168,8 +168,14 @@ class GeminiModelAdapter(ModelAdapter):
                 is_retryable = getattr(error, "code", None) in RETRYABLE_STATUS_CODES
                 if not is_retryable or attempt_number == self._max_retries:
                     raise ModelError(f"Gemini request failed: {getattr(error, 'code', '?')} {error}") from error
-                self._sleep(delay_seconds)
-                delay_seconds *= 2   # exponential backoff: 2, 4, 8, 16, 32 seconds
+            except Exception as error:
+                # Network problems (no internet, timeouts, a proxy refusing the
+                # connection) are not Gemini API errors. They are often temporary,
+                # so retry them too, and end the episode cleanly if they persist.
+                if attempt_number == self._max_retries:
+                    raise ModelError(f"Could not reach Gemini: {type(error).__name__}: {error}") from error
+            self._sleep(delay_seconds)
+            delay_seconds *= 2   # exponential backoff: 2, 4, 8, 16, 32 seconds
         raise ModelError("Gemini request failed after retries.")  # not reached
 
     @staticmethod

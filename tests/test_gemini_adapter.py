@@ -265,3 +265,16 @@ def test_agent_loop_runs_end_to_end_through_the_gemini_adapter():
     # The rejected call's reason reached the model.
     rejection_reply = fake_client.models.requests[4]["contents"][-1].parts[0].function_response.response
     assert rejection_reply["result"]["status"] == "rejected" and "garage" in rejection_reply["result"]["message"]
+
+
+def test_network_errors_are_retried_then_end_cleanly():
+    waits = []
+    adapter, fake_client = make_adapter([ConnectionError("no internet")] * 3, sleep=waits.append, max_retries=2)
+    with pytest.raises(ModelError, match="Could not reach Gemini: ConnectionError"):
+        adapter.next_turn()
+    assert waits == [2.0, 4.0] and len(fake_client.models.requests) == 3
+
+
+def test_network_error_then_success_recovers():
+    adapter, _ = make_adapter([TimeoutError("slow"), gemini_response([function_call_part("scan_room", {})])])
+    assert adapter.next_turn().tool_name == "scan_room"
