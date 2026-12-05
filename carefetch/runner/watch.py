@@ -298,4 +298,10 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except BrokenPipeError:
+        # The output was piped into something that stopped reading early (like `head`).
+        # That is not an error for a viewer, so exit quietly.
+        sys.stderr.close()
+        sys.exit(0)

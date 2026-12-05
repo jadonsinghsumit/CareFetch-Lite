@@ -54,7 +54,7 @@ Exit code 0 means the gate passed, 1 means it did not, and 2 means a setup probl
 
 ## Live viewer for demos
 
-`python -m carefetch.runner.watch` runs one episode and prints every step: proposed call, validator verdict, world result, an ASCII map (true object places, audience view only) and the memory text the model receives. See the README for the demo commands. With `--failure moved` on a two-object request, B2 and B3 show the same actions but different memory: after the failed pick, B2 still says "bedroom" while B3 says "ruled out: bedroom (contradicted)". With the FSM, memory does not change the decisions; with Gemini it can. 11 tests in `tests/test_watch.py`.
+`python -m carefetch.runner.watch` runs one episode and prints every step: proposed call, validator verdict, world result, an ASCII map (true object places, audience view only) and the memory text the model receives. See the README for the demo commands. With `--failure moved` on a two-object request, B2 and B3 show the same actions but different memory: after the failed pick, B2 still says "bedroom" while B3 says "ruled out: bedroom (contradicted)". With the FSM, memory does not change the decisions; with Gemini it can. 12 tests in `tests/test_watch.py`.
 
 ## Notes for Steps 6 and 7
 

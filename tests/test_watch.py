@@ -102,3 +102,11 @@ def test_map_marks_robot_doors_and_true_object_places():
     assert grid[7][0] == "@"                            # robot starts top-left of the living room
     assert grid[4][1] == "X"                            # the closed bedroom door
     assert "g" in "".join(grid[row][column] for row in range(4) for column in range(4))   # glasses in the bedroom
+
+
+def test_piping_into_head_does_not_print_a_traceback():
+    completed = subprocess.run(
+        f'"{sys.executable}" -m carefetch.runner.watch --delay 0 --no-color | head -3',
+        shell=True, cwd=REPO_ROOT, capture_output=True, text=True, timeout=60)
+    assert "Traceback" not in completed.stderr
+    assert completed.stdout.startswith("CareFetch Lite - live episode")
