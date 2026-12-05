@@ -1,0 +1,12 @@
+[
+  {"task_id": "gate_1_glasses", "task_type": "single_step",
+   "instruction": "Could you bring me my glasses, please?", "target_objects": ["glasses"]},
+  {"task_id": "gate_2_medicine", "task_type": "single_step",
+   "instruction": "It's time for my medicine. Can you fetch it?", "target_objects": ["medicine"]},
+  {"task_id": "gate_3_remote", "task_type": "single_step",
+   "instruction": "I'd like to watch TV. Where's the remote? Bring it here.", "target_objects": ["tv_remote"]},
+  {"task_id": "gate_4_keys_water", "task_type": "multi_step",
+   "instruction": "Please bring me my keys and a bottle of water.", "target_objects": ["keys", "water_bottle"]},
+  {"task_id": "gate_5_phone_glasses", "task_type": "multi_step",
+   "instruction": "I need my phone, and then my glasses.", "target_objects": ["phone", "glasses"]}
+]
