@@ -12,3 +12,6 @@ venv/
 
 # Experiment run output that is too large or temporary to commit
 runs/tmp/
+
+# ignore docs here
+scratch/
