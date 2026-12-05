@@ -19,7 +19,7 @@ Baseline inspected: 2026-12-05. Recheck the code and README progress when using 
 
 The example starts the robot and human in `living_room`. Objects start in bathroom (`medicine`), bedroom (`glasses`), kitchen (`water_bottle`), hallway (`keys`), and living room (`phone`, `tv_remote`). Detection probability is 0.9, false positives 0.05, grasp success 0.95; no injectors are configured.
 
-Steps 1 and 2 are implemented. The standalone world runs without an LLM. There is no Gemini adapter/agent, agent-facing runtime validator, belief update manager, FSM, full episode runner, prompt dataset, results analysis or Streamlit app yet. World defensive precondition checks are described in [world handoff](world.md); Step 3 still owns the validator.
+Steps 1, 2 and 3 are implemented. The Gemini agent, validator and model adapters are in `carefetch/agent/` (see [agent handoff](agent.md)). There is no belief update manager, FSM, full episode runner, prompt dataset, results analysis or Streamlit app yet. World defensive precondition checks are described in [world handoff](world.md); Step 3 still owns the validator.
 
 ## Set up from the repository root
 
@@ -84,7 +84,7 @@ Do not regenerate as a substitute for understanding a schema mismatch. Existing 
 
 ## Future run support
 
-Add runnable instructions here only as the corresponding implementation lands. The final repo needs a single experiment command, per-episode CSV, JSONL traces and a demo command. Future dependencies may include `google-genai`, pandas, SciPy or statsmodels, matplotlib, tenacity and Streamlit, according to the plan. Do not install or claim them as current requirements prematurely. Model credentials/configuration and a numeric token cap are not implemented yet.
+Add runnable instructions here only as the corresponding implementation lands. The final repo needs a single experiment command, per-episode CSV, JSONL traces and a demo command. `google-genai` is now a requirement (Step 3). Future dependencies may include pandas, SciPy or statsmodels, matplotlib and Streamlit, according to the plan. Retries use a small built-in backoff loop instead of tenacity. The Gemini key and model are read from `.env` (see [agent handoff](agent.md)); the token cap defaults to 80,000 tokens per episode.
 
 ## Verification record and limits
 
