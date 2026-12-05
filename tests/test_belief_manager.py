@@ -215,3 +215,17 @@ def test_agent_loop_sends_each_variants_memory_to_the_model(config, variant, exp
     assert outcome.belief_variant == variant
     assert expected_text in model.received_results[1]["memory"]
     assert expected_text in outcome.step_records[1].memory_text
+
+
+def test_b3_explains_a_sighting_in_a_different_room(config):
+    # A false observation makes the glasses appear in the kitchen after they were seen in the bedroom.
+    config = perfect(config)
+    config.failure_injectors = [FailureInjector(failure_type="false_observation", trigger_step=0,
+                                                target_name="glasses", destination_room="kitchen")]
+    world, manager = ApartmentWorld(config), BeliefManager("B3", config)
+    play(world, manager, "goto", room_name="bedroom")
+    play(world, manager, "scan_room")
+    play(world, manager, "goto", room_name="kitchen")
+    play(world, manager, "scan_room")
+    assert manager.state().entries["glasses"].validity == "contradicted"
+    assert "the scan of kitchen saw it there instead" in manager.memory_text()
