@@ -121,9 +121,18 @@ def run_episode(
         injected_failures=len(ground_truth["failure_events"]),
         failed_grasps_exposed=sum(
             1 for outcome_entry in ground_truth["failed_pick_outcomes"] if outcome_entry["outcome"] == "grasp_failed"),
-        trace_file=str(trace_path),
+        trace_file=_path_for_csv(trace_path),
         error_message=outcome.error_message or "",
     )
+
+
+def _path_for_csv(file_path: Path) -> str:
+    """Show the trace path relative to the repo when possible, so CSVs work on every machine."""
+    repo_root = Path(__file__).resolve().parents[2]
+    try:
+        return str(file_path.resolve().relative_to(repo_root))
+    except ValueError:
+        return str(file_path)
 
 
 def build_controller(controller_name: str, task: Task, config: WorldConfig, relay_folder: Path,
