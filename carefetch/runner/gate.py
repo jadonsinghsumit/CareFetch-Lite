@@ -65,6 +65,8 @@ def run_gate(controller_name: str, belief_variant: str, run_folder: Path,
         print_progress(f"{label} {row.task_id}: {row.verdict_reason} steps={row.steps_used} "
                        f"rejected={row.rejected_calls} invalid_reached_world={row.invalid_calls_reached_world} "
                        f"tokens={row.input_tokens}+{row.output_tokens} model={row.model_id} stop={row.stop_reason}")
+        if row.error_message:
+            print_progress(f"    reason: {row.error_message[:300]}")
     write_rows_to_csv(rows, run_folder / "episodes.csv")
 
     successes = sum(row.success for row in rows)

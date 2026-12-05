@@ -101,6 +101,8 @@ def main() -> int:
         print(f"{label} {task.task_id}: {verdict.reason} steps={outcome.steps_used} "
               f"rejected={outcome.rejected_calls} tokens={outcome.total_input_tokens}+{outcome.total_output_tokens} "
               f"model={outcome.model_id} stop={outcome.stop_reason}", flush=True)
+        if outcome.error_message:
+            print(f"    reason: {outcome.error_message[:300]}", flush=True)
 
     print(f"Step 3 gate: {passed_count}/{len(GATE_TASKS)} instructions solved. Traces: {run_folder}")
     return 0 if passed_count == len(GATE_TASKS) else 1

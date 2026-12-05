@@ -48,7 +48,8 @@ Exit code 0 means the gate passed, 1 means it did not, and 2 means a setup probl
 - **Gate with a real LLM, B3, normal noise:** `python -m carefetch.runner.gate --model relay --shuffle-seed 4417`. Claude played the agent through the relay, reading only the prompt files, in a home whose layout was shuffled by seed. **Result: 5/5 tasks succeeded, 0 rejected calls, 0 invalid commands reached the world** (8, 6, 11, 11 and 13 steps). B3 also caught a real noise conflict: the water bottle was "seen" in both the hallway and the kitchen, and the entry was marked contradicted.
 - **Gate with the FSM:** 5/5, 0 invalid commands reached the world.
 - **Integration tests** (`tests/test_integration.py`, 10 tests): gate definition, FSM gate in the example home and 3 shuffled homes, trace format (every step line validates as `ToolResult` and `BeliefState`), invalid calls never reach the world in a full episode, identical replay for the same seed and decisions, failure-exposure counting, CSV output.
-- Full suite: 236 tests pass on Python 3.12 from a fresh clone.
+- Full suite: 238 tests pass on Python 3.12 from a fresh clone.
+- **Bug found and fixed during this check:** with a key but no working network, the run crashed with a stack trace. Network errors are now retried with the same backoff and then end the episode cleanly (`stop=model_error`, with the reason printed). Checked with a fake key: 0/3, exit code 1, no crash, and the key never appears in traces.
 - **Not verified here:** the gate with live Gemini (`--model gemini`). This workspace cannot reach Google's API. Run that command with your key; it is the one remaining check for Steps 3 and 5.
 
 ## Notes for Steps 6 and 7
